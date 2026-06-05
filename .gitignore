@@ -1,0 +1,81 @@
+# ---------------------------------------------
+# .gitignore - .NET / ASP.NET Core + Rider/VS
+# ---------------------------------------------
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Dd]ebugPublic/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+out/
+artifacts/
+publish/
+*.binlog
+
+# Build / restore metadata
+project.lock.json
+project.fragment.lock.json
+*.nuget.props
+*.nuget.targets
+
+# .NET CLI / MSBuild
+*.cache
+*.tlog
+*.lastbuildstate
+
+# Test results / coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+coverage*.json
+coverage*.xml
+coverage*.info
+*.coverage
+*.coveragexml
+.coverage/
+TestResults/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.vsp
+*.vspx
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+
+# Rider / ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# Logs e temporários
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Variáveis de ambiente locais / segredos
+*.env
+.env
+appsettings.*.local.json
+secrets.json
+
+# SO
+.DS_Store
+Thumbs.db
+desktop.ini

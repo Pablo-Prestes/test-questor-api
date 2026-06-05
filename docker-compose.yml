@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: casetestquestor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: casetestquestor
+    ports:
+      - "3310:5432"   # host 3310 -> container 5432
+    volumes:
+      - casetestquestor_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d casetestquestor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  casetestquestor_pgdata:
