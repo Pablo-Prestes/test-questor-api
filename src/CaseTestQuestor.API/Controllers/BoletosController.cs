@@ -9,10 +9,10 @@ namespace CaseTestQuestor.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ServiceFilter(typeof(TokenAuthorizationFilter))] 
 public class BoletosController : ControllerBase
 {
     [HttpPost]
-    [ServiceFilter(typeof(TokenAuthorizationFilter))]
     [EndpointDoc("RegisterBoleto", "Cadastra um novo boleto (requer token de acesso)")]
     [ProducesResponseType(typeof(ResponseBoletoJson), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
@@ -26,8 +26,9 @@ public class BoletosController : ControllerBase
     }
 
     [HttpGet("{id:long}")]
-    [EndpointDoc("GetBoletoById", "Busca um boleto pelo id (calcula juros se vencido)")]
+    [EndpointDoc("GetBoletoById", "Busca um boleto pelo id (requer token; calcula juros se vencido)")]
     [ProducesResponseType(typeof(ResponseBoletoJson), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(
         [FromServices] IBoletoService service,

@@ -9,10 +9,10 @@ namespace CaseTestQuestor.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ServiceFilter(typeof(TokenAuthorizationFilter))] 
 public class BancosController : ControllerBase
 {
     [HttpPost]
-    [ServiceFilter(typeof(TokenAuthorizationFilter))]
     [EndpointDoc("RegisterBanco", "Cadastra um novo banco (requer token de acesso)")]
     [ProducesResponseType(typeof(ResponseBancoJson), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
@@ -27,8 +27,9 @@ public class BancosController : ControllerBase
     }
 
     [HttpGet]
-    [EndpointDoc("GetAllBancos", "Lista todos os bancos")]
+    [EndpointDoc("GetAllBancos", "Lista todos os bancos (requer token de acesso)")]
     [ProducesResponseType(typeof(IReadOnlyCollection<ResponseBancoJson>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetAll([FromServices] IBancoService service)
     {
         IReadOnlyCollection<ResponseBancoJson> response = await service.GetAll();
@@ -36,8 +37,9 @@ public class BancosController : ControllerBase
     }
 
     [HttpGet("{codigo}")]
-    [EndpointDoc("GetBancoByCodigo", "Busca um banco pelo código")]
+    [EndpointDoc("GetBancoByCodigo", "Busca um banco pelo código (requer token de acesso)")]
     [ProducesResponseType(typeof(ResponseBancoJson), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetByCodigo(
         [FromServices] IBancoService service,
