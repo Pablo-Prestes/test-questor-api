@@ -26,15 +26,15 @@ public class ExceptionFilter : IExceptionFilter
 
     private static void HandleBusinessException(ExceptionContext context, CaseTestQuestorException exception)
     {
-        var errors = exception.GetErrors();
+        IList<string> errors = exception.GetErrors();
 
-        var response = new ResponseErrorJson
+        ResponseErrorJson response = new ResponseErrorJson
         {
             Status = exception.StatusCode,
             Message = exception.Message,
             Code = exception.ErrorCode,
             Timestamp = Now(),
-            Details = errors.Any() ? errors : null
+            Details = errors.Any() ? errors : null // omitido quando vazio
         };
 
         context.HttpContext.Response.StatusCode = exception.StatusCode;
@@ -46,13 +46,12 @@ public class ExceptionFilter : IExceptionFilter
         // Log completo fica no servidor (para diagnóstico); o cliente recebe só o genérico.
         _logger.LogError(context.Exception, "Erro não tratado na requisição.");
 
-        var response = new ResponseErrorJson
+        ResponseErrorJson response = new ResponseErrorJson
         {
             Status = 500,
             Message = "Erro interno no servidor.",
             Code = "INTERNAL_SERVER_ERROR",
-            Timestamp = Now(),
-            Details = new List<string> { "Ocorreu uma falha inesperada. Tente novamente mais tarde." }
+            Timestamp = Now()
         };
 
         context.HttpContext.Response.StatusCode = 500;

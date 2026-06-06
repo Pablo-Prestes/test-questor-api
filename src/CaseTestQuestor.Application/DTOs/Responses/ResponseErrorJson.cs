@@ -3,10 +3,9 @@ using System.Text.Json.Serialization;
 namespace CaseTestQuestor.Application.DTOs.Responses;
 
 /// <summary>
-/// Contrato único de erro da API.
-/// - 400: details traz a lista de erros de validação (1..N).
-/// - 409/404: só "message"; "details" é omitido.
-/// - 500: details traz UMA mensagem genérica (sem vazar detalhes internos).
+/// Envelope único de erro da API. O cliente trata genérico olhando status + code,
+/// mostra message e itera details quando vier preenchido.
+/// details é omitido quando vazio (hoje só a validação o preenche).
 /// </summary>
 public class ResponseErrorJson
 {

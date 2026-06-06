@@ -4,49 +4,50 @@ using CaseTestQuestor.Application.Exceptions;
 using CaseTestQuestor.Domain.Entities;
 using CaseTestQuestor.Domain.Repositories;
 using FluentValidation;
+using FluentValidation.Results;
 using MapsterMapper;
 
 namespace CaseTestQuestor.Application.Services.Boletos;
 
 public class BoletoService : IBoletoService
 {
-    private readonly IBoletoRepository _repository;
+    private readonly IBoletoRepository _boletoRepository;
     private readonly IBancoRepository _bancoRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly IValidator<RequestRegisterBoletoJson> _validator;
+    private readonly IValidator<RequestRegisterBoletoJson> _boletoValidator;
 
     public BoletoService(
-        IBoletoRepository repository,
+        IBoletoRepository boletoRepository,
         IBancoRepository bancoRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IValidator<RequestRegisterBoletoJson> validator)
+        IValidator<RequestRegisterBoletoJson> boletoValidator)
     {
-        _repository = repository;
+        _boletoRepository = boletoRepository;
         _bancoRepository = bancoRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
-        _validator = validator;
+        _boletoValidator = boletoValidator;
     }
 
     public async Task<ResponseBoletoJson> Register(RequestRegisterBoletoJson request)
     {
         await Validate(request);
 
-        var boleto = _mapper.Map<Boleto>(request);
+        Boleto boleto = _mapper.Map<Boleto>(request);
 
-        await _repository.Add(boleto);
+        await _boletoRepository.Add(boleto);
         await _unitOfWork.Commit();
 
         // Relê com o Banco incluído (a navigation não vem preenchida no insert).
-        var salvo = await _repository.GetById(boleto.Id);
-        return ToResponse(salvo!, DateOnly.FromDateTime(DateTime.Today));
+        Boleto? saved = await _boletoRepository.GetById(boleto.Id);
+        return ToResponse(saved!, DateOnly.FromDateTime(DateTime.Today));
     }
 
     public async Task<ResponseBoletoJson> GetById(long id)
     {
-        var boleto = await _repository.GetById(id);
+        Boleto? boleto = await _boletoRepository.GetById(id);
         if (boleto is null)
             throw new NotFoundException($"Boleto com id '{id}' não encontrado.");
 
@@ -56,17 +57,17 @@ public class BoletoService : IBoletoService
 
     private async Task Validate(RequestRegisterBoletoJson request)
     {
-        var result = _validator.Validate(request);
+        ValidationResult result = _boletoValidator.Validate(request);
 
-        var errors = result.Errors
+        List<string> errors = result.Errors
             .Select(e => $"{e.PropertyName}: {e.ErrorMessage}")
             .ToList();
 
         // Só checa a existência do banco se o BancoId em si já passou na validação básica.
         if (request.BancoId > 0)
         {
-            var banco = await _bancoRepository.GetById(request.BancoId);
-            if (banco is null)
+            Banco? bank = await _bancoRepository.GetById(request.BancoId);
+            if (bank is null)
                 errors.Add($"BancoId: Banco com id '{request.BancoId}' não existe.");
         }
 
@@ -74,11 +75,11 @@ public class BoletoService : IBoletoService
             throw new ErrorOnValidationException(errors);
     }
 
-    private ResponseBoletoJson ToResponse(Boleto boleto, DateOnly dataReferencia)
+    private ResponseBoletoJson ToResponse(Boleto boleto, DateOnly referenceDate)
     {
-        var response = _mapper.Map<ResponseBoletoJson>(boleto);
-        response.Vencido = boleto.EstaVencido(dataReferencia);
-        response.ValorAtualizado = boleto.CalcularValorAtualizado(dataReferencia);
+        ResponseBoletoJson response = _mapper.Map<ResponseBoletoJson>(boleto);
+        response.Vencido = boleto.EstaVencido(referenceDate);
+        response.ValorAtualizado = boleto.CalcularValorAtualizado(referenceDate);
         return response;
     }
 }

@@ -1,12 +1,14 @@
+using AspNetCoreRateLimit;
 using CaseTestQuestor.API.Converters;
 using CaseTestQuestor.API.Filters;
 using CaseTestQuestor.API.Swagger;
 using CaseTestQuestor.Application;
+using CaseTestQuestor.Application.Settings;
 using CaseTestQuestor.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddControllers(options => options.Filters.Add<ExceptionFilter>())
@@ -33,12 +35,52 @@ builder.Services.AddSwaggerGen(options =>
 
     // Carrega a documentação rica (markdown) de cada endpoint, mantendo as controllers limpas.
     options.OperationFilter<EndpointDocumentationOperationFilter>();
+
+    // Botão "Authorize" no Swagger UI para enviar o token de acesso (header Bearer).
+    OpenApiSecurityScheme bearerScheme = new()
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        In = ParameterLocation.Header,
+        Description = "Token de acesso retornado por POST /api/token (sem o prefixo 'Bearer')."
+    };
+    options.AddSecurityDefinition("Bearer", bearerScheme);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
 });
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-var app = builder.Build();
+// Token de acesso: configuração de expiração + o action filter que protege as rotas.
+builder.Services.AddSingleton(new TokenSettings
+{
+    ExpirationMinutes = builder.Configuration.GetValue<int>("Token:ExpirationMinutes")
+});
+builder.Services.AddScoped<TokenAuthorizationFilter>();
+
+// Rate limiting por IP (AspNetCoreRateLimit) — regras e resposta 429 no appsettings.
+builder.Services.AddMemoryCache();
+builder.Services.Configure<IpRateLimitOptions>(builder.Configuration.GetSection("IpRateLimiting"));
+builder.Services.AddInMemoryRateLimiting();
+builder.Services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
+
+WebApplication app = builder.Build();
+
+// Aplica as migrations pendentes automaticamente ao conectar no banco.
+app.Services.MigrateDatabase();
+
+// Logo no início do pipeline: barra o excedente antes de qualquer processamento.
+app.UseIpRateLimiting();
 
 if (app.Environment.IsDevelopment())
 {
@@ -47,7 +89,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

@@ -62,9 +62,9 @@ O boleto é sempre vinculado a um **banco** existente (`bancoId`). O percentual 
 ```json
 {
   "status": 400,
-  "message": "Erro de validação",
-  "code": "VALIDATION_ERROR",
-  "timestamp": "02-12-2025 11:23:10",
+  "message": "Erro de validação. Verifique o campo 'details' para mais informações.",
+  "code": "VALIDATION_FAILED",
+  "timestamp": "05-06-2026 11:23:10",
   "details": [
     "NomePagador: Nome do pagador é obrigatório.",
     "Valor: Valor deve ser maior que zero.",
@@ -73,14 +73,13 @@ O boleto é sempre vinculado a um **banco** existente (`bancoId`). O percentual 
 }
 ```
 
-**500 Internal Server Error** — falha inesperada ao processar a requisição. A mensagem é sempre genérica (não vaza detalhes internos):
+**500 Internal Server Error** — falha inesperada ao processar a requisição. A mensagem é sempre genérica (o stacktrace fica só no log do servidor):
 
 ```json
 {
   "status": 500,
   "message": "Erro interno no servidor.",
   "code": "INTERNAL_SERVER_ERROR",
-  "timestamp": "02-12-2025 11:23:10",
-  "details": ["Ocorreu uma falha inesperada. Tente novamente mais tarde."]
+  "timestamp": "05-06-2026 11:23:10"
 }
 ```

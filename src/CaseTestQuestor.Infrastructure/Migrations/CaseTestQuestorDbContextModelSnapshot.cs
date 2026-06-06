@@ -116,6 +116,39 @@ namespace CaseTestQuestor.Infrastructure.Migrations
                     b.ToTable("boletos", (string)null);
                 });
 
+            modelBuilder.Entity("CaseTestQuestor.Domain.Entities.TokenAcesso", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em_utc");
+
+                    b.Property<DateTime>("ExpiraEmUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expira_em_utc");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tokens_acesso");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tokens_acesso_token");
+
+                    b.ToTable("tokens_acesso", (string)null);
+                });
+
             modelBuilder.Entity("CaseTestQuestor.Domain.Entities.Boleto", b =>
                 {
                     b.HasOne("CaseTestQuestor.Domain.Entities.Banco", "Banco")

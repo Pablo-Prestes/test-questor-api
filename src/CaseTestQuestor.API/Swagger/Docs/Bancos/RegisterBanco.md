@@ -38,9 +38,9 @@ O `codigo` é **único** — não é possível cadastrar dois bancos com o mesmo
 ```json
 {
   "status": 400,
-  "message": "Erro de validação",
-  "code": "VALIDATION_ERROR",
-  "timestamp": "02-12-2025 11:23:10",
+  "message": "Erro de validação. Verifique o campo 'details' para mais informações.",
+  "code": "VALIDATION_FAILED",
+  "timestamp": "05-06-2026 11:23:10",
   "details": ["Nome: Nome do banco é obrigatório."]
 }
 ```
@@ -51,7 +51,7 @@ O `codigo` é **único** — não é possível cadastrar dois bancos com o mesmo
 {
   "status": 409,
   "message": "Já existe um banco com o código '341'.",
-  "code": "DUPLICATE_CODE",
-  "timestamp": "02-12-2025 11:23:10"
+  "code": "CONFLICT",
+  "timestamp": "05-06-2026 11:23:10"
 }
 ```

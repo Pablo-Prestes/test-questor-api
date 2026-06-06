@@ -12,6 +12,7 @@ public class CaseTestQuestorDbContext : DbContext
 
     public DbSet<Banco> Bancos => Set<Banco>();
     public DbSet<Boleto> Boletos => Set<Boleto>();
+    public DbSet<TokenAcesso> TokensAcesso => Set<TokenAcesso>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

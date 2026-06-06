@@ -28,6 +28,6 @@ Busca um único banco pelo seu **código**.
   "status": 404,
   "message": "Banco com código '999' não encontrado.",
   "code": "RESOURCE_NOT_FOUND",
-  "timestamp": "02-12-2025 11:23:10"
+  "timestamp": "05-06-2026 11:23:10"
 }
 ```

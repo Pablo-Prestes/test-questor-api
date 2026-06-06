@@ -8,12 +8,13 @@ public class ErrorOnValidationException : CaseTestQuestorException
 {
     private readonly IList<string> _errors;
 
-    public ErrorOnValidationException(IList<string> errors) : base("Erro de validação")
+    public ErrorOnValidationException(IList<string> errors)
+        : base("Erro de validação. Verifique o campo 'details' para mais informações.")
     {
         _errors = errors;
     }
 
     public override int StatusCode => 400;
-    public override string ErrorCode => "VALIDATION_ERROR";
+    public override string ErrorCode => "VALIDATION_FAILED";
     public override IList<string> GetErrors() => _errors;
 }

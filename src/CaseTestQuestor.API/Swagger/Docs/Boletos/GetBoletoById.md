@@ -41,6 +41,6 @@ Se a consulta for feita **após a data de vencimento**, o campo `valorAtualizado
   "status": 404,
   "message": "Boleto com id '999' não encontrado.",
   "code": "RESOURCE_NOT_FOUND",
-  "timestamp": "02-12-2025 11:23:10"
+  "timestamp": "05-06-2026 11:23:10"
 }
 ```

@@ -4,68 +4,68 @@ using CaseTestQuestor.Application.Exceptions;
 using CaseTestQuestor.Domain.Entities;
 using CaseTestQuestor.Domain.Repositories;
 using FluentValidation;
+using FluentValidation.Results;
 using MapsterMapper;
 
 namespace CaseTestQuestor.Application.Services.Bancos;
 
 public class BancoService : IBancoService
 {
-    private readonly IBancoRepository _repository;
+    private readonly IBancoRepository _bancoRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly IValidator<RequestRegisterBancoJson> _validator;
+    private readonly IValidator<RequestRegisterBancoJson> _bancoValidator;
 
     public BancoService(
-        IBancoRepository repository,
+        IBancoRepository bancoRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IValidator<RequestRegisterBancoJson> validator)
+        IValidator<RequestRegisterBancoJson> bancoValidator)
     {
-        _repository = repository;
+        _bancoRepository = bancoRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
-        _validator = validator;
+        _bancoValidator = bancoValidator;
     }
 
     public async Task<ResponseBancoJson> Register(RequestRegisterBancoJson request)
     {
         Validate(request);
 
-        var jaExiste = await _repository.GetByCodigo(request.Codigo);
-        if (jaExiste is not null)
-            throw new ConflictException(
-                $"Já existe um banco com o código '{request.Codigo}'.", "DUPLICATE_CODE");
+        Banco? existingBank = await _bancoRepository.GetByCodigo(request.Codigo);
+        if (existingBank is not null)
+            throw new ConflictException($"Já existe um banco com o código '{request.Codigo}'.");
 
-        var banco = _mapper.Map<Banco>(request);
+        Banco bank = _mapper.Map<Banco>(request);
 
-        await _repository.Add(banco);
+        await _bancoRepository.Add(bank);
         await _unitOfWork.Commit();
 
-        return _mapper.Map<ResponseBancoJson>(banco);
+        return _mapper.Map<ResponseBancoJson>(bank);
     }
 
     public async Task<IReadOnlyCollection<ResponseBancoJson>> GetAll()
     {
-        var bancos = await _repository.GetAll();
-        return _mapper.Map<IReadOnlyCollection<ResponseBancoJson>>(bancos);
+        IReadOnlyCollection<Banco> banks = await _bancoRepository.GetAll();
+        return _mapper.Map<IReadOnlyCollection<ResponseBancoJson>>(banks);
     }
 
     public async Task<ResponseBancoJson> GetByCodigo(string codigo)
     {
-        var banco = await _repository.GetByCodigo(codigo);
-        if (banco is null)
+        Banco? bank = await _bancoRepository.GetByCodigo(codigo);
+        if (bank is null)
             throw new NotFoundException($"Banco com código '{codigo}' não encontrado.");
 
-        return _mapper.Map<ResponseBancoJson>(banco);
+        return _mapper.Map<ResponseBancoJson>(bank);
     }
 
     private void Validate(RequestRegisterBancoJson request)
     {
-        var result = _validator.Validate(request);
+        ValidationResult result = _bancoValidator.Validate(request);
         if (result.IsValid)
             return;
 
-        var errors = result.Errors
+        List<string> errors = result.Errors
             .Select(e => $"{e.PropertyName}: {e.ErrorMessage}")
             .ToList();
 

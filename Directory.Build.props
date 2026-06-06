@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Faz o 'dotnet build' (e o CI) aplicar as regras de estilo do .editorconfig,
+       não só a IDE. É o que transforma o uso de 'var' em erro de compilação. -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+</Project>

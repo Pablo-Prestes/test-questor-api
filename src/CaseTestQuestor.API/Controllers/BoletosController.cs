@@ -1,3 +1,4 @@
+using CaseTestQuestor.API.Filters;
 using CaseTestQuestor.API.Swagger;
 using CaseTestQuestor.Application.DTOs.Requests;
 using CaseTestQuestor.Application.DTOs.Responses;
@@ -11,14 +12,16 @@ namespace CaseTestQuestor.API.Controllers;
 public class BoletosController : ControllerBase
 {
     [HttpPost]
-    [EndpointDoc("RegisterBoleto", "Cadastra um novo boleto")]
+    [ServiceFilter(typeof(TokenAuthorizationFilter))]
+    [EndpointDoc("RegisterBoleto", "Cadastra um novo boleto (requer token de acesso)")]
     [ProducesResponseType(typeof(ResponseBoletoJson), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Register(
         [FromServices] IBoletoService service,
         [FromBody] RequestRegisterBoletoJson request)
     {
-        var response = await service.Register(request);
+        ResponseBoletoJson response = await service.Register(request);
         return Created(string.Empty, response);
     }
 
@@ -30,7 +33,7 @@ public class BoletosController : ControllerBase
         [FromServices] IBoletoService service,
         long id)
     {
-        var response = await service.GetById(id);
+        ResponseBoletoJson response = await service.GetById(id);
         return Ok(response);
     }
 }

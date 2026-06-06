@@ -1,6 +1,7 @@
 using System.Reflection;
 using CaseTestQuestor.Application.Services.Bancos;
 using CaseTestQuestor.Application.Services.Boletos;
+using CaseTestQuestor.Application.Services.Tokens;
 using FluentValidation;
 using Mapster;
 using MapsterMapper;
@@ -21,7 +22,7 @@ public static class DependencyInjectionExtension
 
     private static void AddMapster(IServiceCollection services)
     {
-        var config = TypeAdapterConfig.GlobalSettings;
+        TypeAdapterConfig config = TypeAdapterConfig.GlobalSettings;
         config.Scan(Assembly.GetExecutingAssembly());
 
         services.AddSingleton(config);
@@ -37,5 +38,6 @@ public static class DependencyInjectionExtension
     {
         services.AddScoped<IBancoService, BancoService>();
         services.AddScoped<IBoletoService, BoletoService>();
+        services.AddScoped<ITokenService, TokenService>();
     }
 }

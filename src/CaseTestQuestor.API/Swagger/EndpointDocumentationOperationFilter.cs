@@ -17,14 +17,14 @@ public class EndpointDocumentationOperationFilter : IOperationFilter
 
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
-        var attribute = context.MethodInfo.GetCustomAttribute<EndpointDocAttribute>();
+        EndpointDocAttribute? attribute = context.MethodInfo.GetCustomAttribute<EndpointDocAttribute>();
         if (attribute is null)
             return;
 
         if (!string.IsNullOrWhiteSpace(attribute.Summary))
             operation.Summary = attribute.Summary;
 
-        var markdown = LoadMarkdown(attribute.DocName);
+        string? markdown = LoadMarkdown(attribute.DocName);
         if (!string.IsNullOrWhiteSpace(markdown))
             operation.Description = markdown;
     }
@@ -32,18 +32,18 @@ public class EndpointDocumentationOperationFilter : IOperationFilter
     private static string? LoadMarkdown(string docName) =>
         Cache.GetOrAdd(docName, name =>
         {
-            var resourceName = DocsAssembly
+            string? resourceName = DocsAssembly
                 .GetManifestResourceNames()
                 .FirstOrDefault(n => n.EndsWith($".{name}.md", StringComparison.OrdinalIgnoreCase));
 
             if (resourceName is null)
                 return null;
 
-            using var stream = DocsAssembly.GetManifestResourceStream(resourceName);
+            using Stream? stream = DocsAssembly.GetManifestResourceStream(resourceName);
             if (stream is null)
                 return null;
 
-            using var reader = new StreamReader(stream);
+            using StreamReader reader = new StreamReader(stream);
             return reader.ReadToEnd();
         });
 }

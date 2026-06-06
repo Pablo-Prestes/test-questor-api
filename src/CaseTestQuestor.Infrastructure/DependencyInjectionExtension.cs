@@ -13,7 +13,7 @@ public static class DependencyInjectionExtension
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        string? connectionString = configuration.GetConnectionString("DefaultConnection");
 
         services.AddDbContext<CaseTestQuestorDbContext>(options =>
             options.UseNpgsql(connectionString)
@@ -22,6 +22,7 @@ public static class DependencyInjectionExtension
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IBancoRepository, BancoRepository>();
         services.AddScoped<IBoletoRepository, BoletoRepository>();
+        services.AddScoped<ITokenAcessoRepository, TokenAcessoRepository>();
 
         return services;
     }

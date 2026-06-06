@@ -1,3 +1,4 @@
+using CaseTestQuestor.API.Filters;
 using CaseTestQuestor.API.Swagger;
 using CaseTestQuestor.Application.DTOs.Requests;
 using CaseTestQuestor.Application.DTOs.Responses;
@@ -11,15 +12,17 @@ namespace CaseTestQuestor.API.Controllers;
 public class BancosController : ControllerBase
 {
     [HttpPost]
-    [EndpointDoc("RegisterBanco", "Cadastra um novo banco")]
+    [ServiceFilter(typeof(TokenAuthorizationFilter))]
+    [EndpointDoc("RegisterBanco", "Cadastra um novo banco (requer token de acesso)")]
     [ProducesResponseType(typeof(ResponseBancoJson), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register(
         [FromServices] IBancoService service,
         [FromBody] RequestRegisterBancoJson request)
     {
-        var response = await service.Register(request);
+        ResponseBancoJson response = await service.Register(request);
         return Created(string.Empty, response);
     }
 
@@ -28,7 +31,7 @@ public class BancosController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyCollection<ResponseBancoJson>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll([FromServices] IBancoService service)
     {
-        var response = await service.GetAll();
+        IReadOnlyCollection<ResponseBancoJson> response = await service.GetAll();
         return Ok(response);
     }
 
@@ -40,7 +43,7 @@ public class BancosController : ControllerBase
         [FromServices] IBancoService service,
         string codigo)
     {
-        var response = await service.GetByCodigo(codigo);
+        ResponseBancoJson response = await service.GetByCodigo(codigo);
         return Ok(response);
     }
 }

@@ -12,7 +12,7 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<CaseTestQu
 {
     public CaseTestQuestorDbContext CreateDbContext(string[] args)
     {
-        var options = new DbContextOptionsBuilder<CaseTestQuestorDbContext>()
+        DbContextOptions<CaseTestQuestorDbContext> options = new DbContextOptionsBuilder<CaseTestQuestorDbContext>()
             .UseNpgsql("Host=localhost;Port=3310;Database=casetestquestor;Username=postgres;Password=postgres")
             .UseSnakeCaseNamingConvention()
             .Options;
